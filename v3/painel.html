@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Painel de uso</title>
+<style>
+:root{
+  --brand:#006058; --brand-2:#0a7d72; --brand-soft:#e6f2f0;
+  --bg:#f4f6f6; --card:#fff; --text:#13201f; --muted:#5f6f6d; --line:#e2e8e7;
+  --ok:#1f8a4c; --ok-soft:#e5f4ea; --warn:#9a6700; --warn-soft:#fff4d6; --bad:#b42318; --bad-soft:#fdecea;
+  --bar:#0a7d72; --bar-2:#9fd3cb;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --brand:#5cc2b5; --brand-2:#7fd3c7; --brand-soft:#16302d;
+    --bg:#0f1514; --card:#18201f; --text:#e7eeed; --muted:#9aaba8; --line:#2a3533;
+    --ok:#5fd08d; --ok-soft:#173023; --warn:#f0c04a; --warn-soft:#30280f; --bad:#ff8a7a; --bad-soft:#3a1c18;
+    --bar:#5cc2b5; --bar-2:#2f5f59;
+  }
+}
+:root[data-theme="dark"]{
+  --brand:#5cc2b5; --brand-2:#7fd3c7; --brand-soft:#16302d;
+  --bg:#0f1514; --card:#18201f; --text:#e7eeed; --muted:#9aaba8; --line:#2a3533;
+  --ok:#5fd08d; --ok-soft:#173023; --warn:#f0c04a; --warn-soft:#30280f; --bad:#ff8a7a; --bad-soft:#3a1c18;
+  --bar:#5cc2b5; --bar-2:#2f5f59;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:24px;margin:0;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{padding:6px 11px;border-radius:7px;font-size:14px;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--brand);color:#fff}
+.dt{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.dt input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:14px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:600;font-size:14px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .l{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .h{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.card .hint{font-size:13px;color:var(--muted);margin:0 0 12px}
+.chart{width:100%;overflow:hidden}
+.chart svg{display:block;width:100%;height:190px}
+.chart text{fill:var(--muted);font-size:11px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tbl{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th.on{color:var(--text)}
+th.on::after{content:" ↓"}
+th.on.asc::after{content:" ↑"}
+td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td .nm{font-weight:700}
+td .em{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.mut{background:var(--brand-soft);color:var(--muted)}
+.minibar{display:inline-block;height:6px;border-radius:3px;background:var(--bar);vertical-align:middle;margin-left:8px}
+.left{text-align:left!important}
+.empty{color:var(--muted);text-align:center;padding:26px}
+.login{max-width:380px;margin:12vh auto 0}
+.login label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 4px}
+.login input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+.login .btn{width:100%;margin-top:16px;padding:12px}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.loading{color:var(--muted);padding:40px 0;text-align:center}
+[hidden]{display:none!important}
+@media (max-width:640px){ h1{font-size:20px} .kpi .v{font-size:24px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="v-login" class="login" hidden>
+    <h1>Painel de uso</h1>
+    <div class="sub">Entre com o seu login do Lupe. Só gestores liberados veem o painel.</div>
+    <label for="em">E-mail do Lupe</label>
+    <input id="em" type="email" autocomplete="username" placeholder="voce@ludfor.com.br">
+    <label for="pw">Senha do Lupe</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button class="btn pri" id="btn-entrar">Entrar</button>
+    <div class="err" id="login-err" hidden></div>
+  </div>
+
+  <div id="v-painel" hidden>
+    <header>
+      <div>
+        <h1>Uso do app de ligações</h1>
+        <div class="sub" id="sub">Carregando…</div>
+      </div>
+      <div class="ctrl">
+        <div class="seg" id="seg">
+          <button data-p="hoje">Hoje</button>
+          <button data-p="7">7 dias</button>
+          <button data-p="30" class="on">30 dias</button>
+          <button data-p="mes">Este mês</button>
+          <button data-p="90">90 dias</button>
+        </div>
+        <div class="dt"><input type="date" id="de"> até <input type="date" id="ate"></div>
+        <button class="btn" id="btn-csv">Baixar CSV</button>
+        <button class="btn" id="btn-sair">Sair</button>
+      </div>
+    </header>
+
+    <div class="err" id="err" hidden></div>
+    <div class="loading" id="loading">Buscando os dados…</div>
+
+    <div id="conteudo" hidden>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <h2>Ligações por dia</h2>
+        <p class="hint">Cada barra é um dia do período. Passe o dedo ou o mouse para ver os números.</p>
+        <div class="chart" id="chart"></div>
+        <div class="legend"><span><i style="background:var(--bar)"></i>Ligações</span><span><i style="background:var(--bar-2)"></i>Minutos (escala à direita)</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Por vendedor</h2>
+        <p class="hint">Inclui quem entrou no app mesmo sem registrar ligação. Toque no título da coluna para ordenar.</p>
+        <div class="tbl"><table id="tbl-v"></table></div>
+      </div>
+
+      <div class="card">
+        <h2>Últimas ligações registradas</h2>
+        <p class="hint">As 50 mais recentes do período.</p>
+        <div class="tbl"><table id="tbl-r"></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var API_PADRAO = 'https://script.google.com/macros/s/AKfycbylPDuL4ps4Xi8cDENCwy7NhSy4WJyRcqDxjueBzxFhIHB6au1kiSd3iuBgGehHOhI/exec';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function ls(k, v){ try{ if(v===undefined){ return JSON.parse(localStorage.getItem(k)||'null'); } if(v===null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+function hashApi(){ var i=location.hash.indexOf('#'); return i===-1 ? '' : (new URLSearchParams(location.hash.slice(i+1)).get('api')||''); }
+
+var API = hashApi() || API_PADRAO;
+/* Usa o login do painel; se não houver, aproveita o login do app neste mesmo navegador. */
+function sessao(){
+  var p = ls('ata3.painel'); if(p && p.token && p.api===API) return p;
+  var a = ls('ata3.cfg'); if(a && a.token && a.api===API) return a;
+  return null;
+}
+function api(acao, extra){
+  var s = sessao(), body = Object.assign({ acao:acao, token: acao==='login' ? '' : (s&&s.token)||'' }, extra||{});
+  return fetch(API, { method:'POST', body:JSON.stringify(body), headers:{'Content-Type':'text/plain;charset=utf-8'}, redirect:'follow' })
+    .catch(function(e){ throw new Error('Não consegui falar com o servidor ('+(e.message||e)+').'); })
+    .then(function(r){ if(!r.ok) throw new Error('Servidor respondeu '+r.status); return r.json(); })
+    .then(function(j){ if(!j.ok){ var e=new Error(j.erro||'Erro desconhecido'); e.login = j.codigo==='login'; throw e; } return j; });
+}
+
+/* ---------- formatação ---------- */
+var NF = new Intl.NumberFormat('pt-BR');
+function n(x){ return NF.format(Math.round(x||0)); }
+function hm(min){ min=Math.round(min||0); if(min<60) return min+' min'; var h=Math.floor(min/60), m=min%60; return h+' h'+(m?' '+String(m).padStart(2,'0'):''); }
+function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function br(s){ if(!s) return '—'; var d=s.slice(0,10).split('-'); return d[2]+'/'+d[1]+(s.length>10?' '+s.slice(11,16):''); }
+function brDia(s){ var d=s.split('-'); return d[2]+'/'+d[1]; }
+function diasAtras(s){
+  if(!s) return null;
+  var d=new Date(s.slice(0,10)+'T12:00:00'), h=new Date(); h.setHours(12,0,0,0);
+  return Math.round((h-d)/864e5);
+}
+function quandoTxt(s){ var k=diasAtras(s); if(k==null) return '—'; if(k<=0) return 'hoje '+s.slice(11,16); if(k===1) return 'ontem'; return 'há '+k+' dias'; }
+
+/* ---------- estado ---------- */
+var DADOS=null, ORD={ col:'ligacoes', asc:false };
+
+function periodo(p){
+  var h=new Date(), de=new Date();
+  if(p==='hoje'){ }
+  else if(p==='mes'){ de=new Date(h.getFullYear(), h.getMonth(), 1); }
+  else de.setDate(h.getDate()-(+p-1));
+  $('de').value=iso(de); $('ate').value=iso(h);
+}
+
+function carregar(){
+  $('err').hidden=true; $('loading').hidden=false;
+  api('painel', { de:$('de').value, ate:$('ate').value }).then(function(j){
+    DADOS=j; $('loading').hidden=true; $('conteudo').hidden=false; render();
+  }).catch(function(e){
+    $('loading').hidden=true;
+    if(e.login){ ls('ata3.painel', null); mostrarLogin(e.message); return; }
+    $('err').textContent=e.message; $('err').hidden=false; $('conteudo').hidden=true;
+  });
+}
+
+function render(){
+  var j=DADOS, V=j.vendedores;
+  var tot = V.reduce(function(a,v){ a.lig+=v.ligacoes; a.min+=v.minutos; a.lan+=v.lancadas; a.err+=v.erros; a.pen+=v.pendentes; a.aud+=v.com_audio; a.tok+=v.tokens_ia; if(v.ligacoes) a.ativos++; if(v.conectado) a.con++; return a; },
+    { lig:0, min:0, lan:0, err:0, pen:0, aud:0, tok:0, ativos:0, con:0 });
+  var comMin = V.reduce(function(a,v){ return a + (v.minutos>0 ? v.ligacoes : 0); }, 0);
+  $('sub').textContent = 'De '+br(j.de)+' a '+br(j.ate)+' · atualizado '+br(j.gerado_em);
+  var pct = tot.lig ? Math.round(tot.lan*100/tot.lig) : 0;
+  $('kpis').innerHTML = [
+    ['Vendedores ativos', n(tot.ativos), 'com ligação no período · '+n(tot.con)+(tot.con===1?' conectado':' conectados')+' ao app'],
+    ['Ligações', n(tot.lig), tot.aud ? n(tot.aud)+' com áudio' : 'registradas no app'],
+    ['Tempo em ligação', hm(tot.min), 'pela hora de início e fim'],
+    ['Média por ligação', comMin ? hm(tot.min/Math.max(comMin,1)) : '—', 'só ligações com horário'],
+    ['Lançadas no Lupe', pct+'%', n(tot.lan)+' de '+n(tot.lig)+(tot.err?' · '+n(tot.err)+' com erro':'')+(tot.pen?' · '+n(tot.pen)+' pendentes':'')],
+  ].map(function(k){ return '<div class="kpi"><div class="l">'+esc(k[0])+'</div><div class="v">'+esc(k[1])+'</div><div class="h">'+esc(k[2])+'</div></div>'; }).join('');
+  renderChart(j);
+  renderVend();
+  renderRecentes();
+}
+
+function renderChart(j){
+  var de=new Date(j.de+'T12:00:00'), ate=new Date(j.ate+'T12:00:00'), mapa={}, dias=[];
+  j.dias.forEach(function(d){ mapa[d.dia]=d; });
+  for(var d=new Date(de); d<=ate; d.setDate(d.getDate()+1)){ var k=iso(d); dias.push(mapa[k]||{ dia:k, ligacoes:0, minutos:0 }); }
+  if(!dias.length){ $('chart').innerHTML='<div class="empty">Sem dias no período.</div>'; return; }
+  var W=1000, H=190, pl=34, pr=40, pt=10, pb=24, iw=W-pl-pr, ih=H-pt-pb;
+  var maxL=Math.max(1, Math.max.apply(null, dias.map(function(x){ return x.ligacoes; })));
+  var maxM=Math.max(1, Math.max.apply(null, dias.map(function(x){ return x.minutos; })));
+  var bw=iw/dias.length, g=Math.min(4, bw*0.25), half=(bw-g)/2;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Ligações e minutos por dia">';
+  [0,.5,1].forEach(function(f){ var y=pt+ih*(1-f); s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
+    s+='<text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(maxL*f)+'</text><text x="'+(W-pr+6)+'" y="'+(y+4)+'">'+Math.round(maxM*f)+'</text>'; });
+  var passo=Math.ceil(dias.length/12);
+  dias.forEach(function(x,i){
+    var x0=pl+i*bw+g/2, hL=ih*x.ligacoes/maxL, hM=ih*x.minutos/maxM;
+    s+='<g><title>'+brDia(x.dia)+': '+x.ligacoes+' ligações, '+hm(x.minutos)+'</title>';
+    s+='<rect x="'+x0+'" y="'+pt+'" width="'+(bw-g)+'" height="'+ih+'" fill="transparent"/>';
+    s+='<rect x="'+x0+'" y="'+(pt+ih-hL)+'" width="'+half+'" height="'+hL+'" rx="2" fill="var(--bar)"/>';
+    s+='<rect x="'+(x0+half)+'" y="'+(pt+ih-hM)+'" width="'+half+'" height="'+hM+'" rx="2" fill="var(--bar-2)"/></g>';
+    if(i%passo===0) s+='<text x="'+(x0+(bw-g)/2)+'" y="'+(H-6)+'" text-anchor="middle">'+brDia(x.dia)+'</text>';
+  });
+  $('chart').innerHTML=s+'</svg>';
+}
+
+function situacao(v){
+  var k=diasAtras(v.ultimo_acesso);
+  if(v.ligacoes) return '<span class="chip ok">Usando</span>';
+  if(k!=null && k<=7) return '<span class="chip warn">Entrou, sem ligação</span>';
+  if(v.ultimo_acesso) return '<span class="chip mut">Parado</span>';
+  return '<span class="chip mut">Nunca entrou</span>';
+}
+var COLS_V=[
+  ['nome','Vendedor'],['ligacoes','Ligações'],['minutos','Minutos'],['media','Média'],['dias_ativos','Dias ativos'],
+  ['lancadas','Lançadas'],['problemas','Erro / pendente'],['com_audio','Com áudio'],['treinos','Testes'],['ultimo_acesso','Último acesso'],['sit','Situação']
+];
+function valor(v,c){
+  if(c==='nome') return (v.nome||v.email).toLowerCase();
+  if(c==='media') return v.ligacoes ? v.minutos/v.ligacoes : -1;
+  if(c==='problemas') return v.erros+v.pendentes;
+  if(c==='sit') return v.ligacoes ? 3 : (v.ultimo_acesso ? 1 : 0);
+  return v[c]==null ? '' : v[c];
+}
+function renderVend(){
+  var V=DADOS.vendedores.slice(), c=ORD.col, maxL=Math.max(1, Math.max.apply(null, V.map(function(v){ return v.ligacoes; }).concat([0])));
+  V.sort(function(a,b){ var x=valor(a,c), y=valor(b,c); var r = x<y ? -1 : x>y ? 1 : 0; return ORD.asc ? r : -r; });
+  var h='<thead><tr>'+COLS_V.map(function(k){ return '<th data-c="'+k[0]+'" class="'+(k[0]===c?'on'+(ORD.asc?' asc':''):'')+(k[0]==='sit'?' left':'')+'">'+k[1]+'</th>'; }).join('')+'</tr></thead><tbody>';
+  if(!V.length) h+='<tr><td colspan="'+COLS_V.length+'" class="empty">Ninguém usou o app ainda.</td></tr>';
+  V.forEach(function(v){
+    var prob = v.erros+v.pendentes;
+    h+='<tr><td><div class="nm">'+esc(v.nome||v.email)+'</div>'+(v.nome?'<div class="em">'+esc(v.email)+'</div>':'')+'</td>'+
+      '<td>'+n(v.ligacoes)+'<span class="minibar" style="width:'+Math.round(40*v.ligacoes/maxL)+'px"></span></td>'+
+      '<td>'+hm(v.minutos)+'</td>'+
+      '<td>'+(v.ligacoes&&v.minutos ? hm(v.minutos/v.ligacoes) : '—')+'</td>'+
+      '<td>'+n(v.dias_ativos)+'</td>'+
+      '<td>'+n(v.lancadas)+'</td>'+
+      '<td>'+(prob ? '<span class="chip '+(v.erros?'bad':'warn')+'">'+(v.erros?n(v.erros)+' erro'+(v.erros>1?'s':''):'')+(v.erros&&v.pendentes?' · ':'')+(v.pendentes?n(v.pendentes)+' pend.':'')+'</span>' : '0')+'</td>'+
+      '<td>'+n(v.com_audio)+'</td>'+
+      '<td>'+n(v.treinos)+'</td>'+
+      '<td title="'+esc(br(v.ultimo_acesso))+'">'+esc(quandoTxt(v.ultimo_acesso))+'</td>'+
+      '<td class="left">'+situacao(v)+'</td></tr>';
+  });
+  $('tbl-v').innerHTML=h+'</tbody>';
+}
+function stChip(st){
+  if(st==='Lançada') return '<span class="chip ok">Lançada</span>';
+  if(st.indexOf('Erro')===0) return '<span class="chip bad" title="'+esc(st)+'">Erro</span>';
+  return '<span class="chip warn">'+esc(st||'Pendente')+'</span>';
+}
+function origemTxt(r){ return r.origem==='audio_anexo' ? 'Áudio anexado' : r.origem==='audio_gravado' ? 'Áudio gravado' : (r.audio ? 'Ligação + áudio' : 'Ligação'); }
+function renderRecentes(){
+  var R=DADOS.recentes, h='<thead><tr><th class="left">Quando</th><th class="left">Vendedor</th><th class="left">Lead</th><th class="left">Como</th><th>Duração</th><th class="left">Lupe</th></tr></thead><tbody>';
+  if(!R.length) h+='<tr><td colspan="6" class="empty">Nenhuma ligação registrada no período.</td></tr>';
+  R.forEach(function(r){
+    h+='<tr><td>'+esc(br(r.quando))+'</td><td class="left">'+esc(r.vendedor)+'</td><td class="left">'+esc(r.lead_nome||'')+' <span class="em">#'+esc(r.lead_id)+'</span></td>'+
+      '<td class="left">'+esc(origemTxt(r))+'</td><td>'+(r.minutos ? hm(r.minutos) : '—')+'</td><td class="left">'+stChip(r.status)+'</td></tr>';
+  });
+  $('tbl-r').innerHTML=h+'</tbody>';
+}
+
+function csv(){
+  if(!DADOS) return;
+  var linhas=[['vendedor','email','ligacoes','minutos','media_min','dias_ativos','lancadas','erros','pendentes','com_audio','testes','logins','ultimo_acesso','primeiro_acesso']];
+  DADOS.vendedores.forEach(function(v){ linhas.push([v.nome,v.email,v.ligacoes,v.minutos,v.ligacoes?Math.round(v.minutos/v.ligacoes*10)/10:'',v.dias_ativos,v.lancadas,v.erros,v.pendentes,v.com_audio,v.treinos,v.logins,v.ultimo_acesso,v.primeiro_acesso]); });
+  var txt='﻿'+linhas.map(function(l){ return l.map(function(x){ x=String(x==null?'':x); return /[;"\n]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; }).join(';'); }).join('\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+  a.download='uso-app-ligacoes_'+DADOS.de+'_a_'+DADOS.ate+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- telas ---------- */
+function mostrarLogin(msg){
+  $('v-painel').hidden=true; $('v-login').hidden=false;
+  $('login-err').textContent=msg||''; $('login-err').hidden=!msg;
+}
+function mostrarPainel(){ $('v-login').hidden=true; $('v-painel').hidden=false; carregar(); }
+
+$('btn-entrar').onclick=function(){
+  var em=$('em').value.trim(), pw=$('pw').value, b=this;
+  if(!em||!pw){ mostrarLogin('Preencha e-mail e senha do Lupe.'); return; }
+  b.disabled=true; b.textContent='Entrando…';
+  api('login', { email:em, senha:pw }).then(function(j){
+    ls('ata3.painel', { api:API, token:j.token }); $('pw').value=''; mostrarPainel();
+  }).catch(function(e){ mostrarLogin(e.message); })
+    .finally(function(){ b.disabled=false; b.textContent='Entrar'; });
+};
+$('pw').addEventListener('keydown', function(e){ if(e.key==='Enter') $('btn-entrar').click(); });
+$('btn-sair').onclick=function(){
+  var p=ls('ata3.painel');
+  if(p && p.token){ api('sair').catch(function(){}); ls('ata3.painel', null); }
+  else ls('ata3.painel', null);
+  DADOS=null; mostrarLogin('');
+};
+$('btn-csv').onclick=csv;
+$('seg').addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  [].forEach.call(this.children, function(x){ x.classList.toggle('on', x===b); });
+  periodo(b.getAttribute('data-p')); carregar();
+});
+['de','ate'].forEach(function(id){ $(id).addEventListener('change', function(){ [].forEach.call($('seg').children, function(x){ x.classList.remove('on'); }); carregar(); }); });
+$('tbl-v').addEventListener('click', function(e){
+  var th=e.target.closest('th'); if(!th) return; var c=th.getAttribute('data-c');
+  if(ORD.col===c) ORD.asc=!ORD.asc; else { ORD.col=c; ORD.asc=(c==='nome'); }
+  renderVend();
+});
+
+periodo('30');
+if(sessao()) mostrarPainel(); else mostrarLogin('');
+})();
+</script>
+</body>
+</html>
