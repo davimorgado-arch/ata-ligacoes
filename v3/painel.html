@@ -74,6 +74,7 @@ td .em{font-size:12px;color:var(--muted)}
 .chip.mut{background:var(--brand-soft);color:var(--muted)}
 .minibar{display:inline-block;height:6px;border-radius:3px;background:var(--bar);vertical-align:middle;margin-left:8px}
 .left{text-align:left!important}
+.nota{font-size:12.5px;color:var(--muted);margin:-4px 2px 16px;line-height:1.5}
 .empty{color:var(--muted);text-align:center;padding:26px}
 .login{max-width:380px;margin:12vh auto 0}
 .login label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 4px}
@@ -125,6 +126,8 @@ td .em{font-size:12px;color:var(--muted)}
     <div id="conteudo" hidden>
       <div class="kpis" id="kpis"></div>
 
+      <p class="nota" id="nota-custo"></p>
+
       <div class="card">
         <h2>Ligações por dia</h2>
         <p class="hint">Cada barra é um dia do período. Passe o dedo ou o mouse para ver os números.</p>
@@ -174,6 +177,11 @@ function api(acao, extra){
 var NF = new Intl.NumberFormat('pt-BR');
 function n(x){ return NF.format(Math.round(x||0)); }
 function hm(min){ min=Math.round(min||0); if(min<60) return min+' min'; var h=Math.floor(min/60), m=min%60; return h+' h'+(m?' '+String(m).padStart(2,'0'):''); }
+var BRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+var USD = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:4});
+function cotacao(){ return (DADOS && DADOS.cotacao && DADOS.cotacao.valor) || 0; }
+function din(usd){ var c=cotacao(); if(!usd) return c ? 'R$ 0,00' : '$0'; return c ? (usd*c<0.01 ? '< R$ 0,01' : BRL.format(usd*c)) : USD.format(usd); }
+function tk(x){ x=Math.round(x||0); return x>=1e6 ? (x/1e6).toFixed(1).replace('.',',')+' mi' : x>=1e3 ? Math.round(x/1e3)+' mil' : String(x); }
 function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function br(s){ if(!s) return '—'; var d=s.slice(0,10).split('-'); return d[2]+'/'+d[1]+(s.length>10?' '+s.slice(11,16):''); }
 function brDia(s){ var d=s.split('-'); return d[2]+'/'+d[1]; }
@@ -208,8 +216,8 @@ function carregar(){
 
 function render(){
   var j=DADOS, V=j.vendedores;
-  var tot = V.reduce(function(a,v){ a.lig+=v.ligacoes; a.min+=v.minutos; a.lan+=v.lancadas; a.err+=v.erros; a.pen+=v.pendentes; a.aud+=v.com_audio; a.tok+=v.tokens_ia; if(v.ligacoes) a.ativos++; if(v.conectado) a.con++; return a; },
-    { lig:0, min:0, lan:0, err:0, pen:0, aud:0, tok:0, ativos:0, con:0 });
+  var tot = V.reduce(function(a,v){ a.lig+=v.ligacoes; a.min+=v.minutos; a.lan+=v.lancadas; a.err+=v.erros; a.pen+=v.pendentes; a.aud+=v.com_audio; a.tok+=v.tokens_ia; a.usd+=v.custo_usd; a.usdT+=v.custo_testes_usd; a.tokT+=v.tokens_testes; if(v.estimado) a.est=true; if(v.ligacoes) a.ativos++; if(v.conectado) a.con++; return a; },
+    { lig:0, min:0, lan:0, err:0, pen:0, aud:0, tok:0, ativos:0, con:0, usd:0, usdT:0, tokT:0, est:false });
   var comMin = V.reduce(function(a,v){ return a + (v.minutos>0 ? v.ligacoes : 0); }, 0);
   $('sub').textContent = 'De '+br(j.de)+' a '+br(j.ate)+' · atualizado '+br(j.gerado_em);
   var pct = tot.lig ? Math.round(tot.lan*100/tot.lig) : 0;
@@ -218,8 +226,13 @@ function render(){
     ['Ligações', n(tot.lig), tot.aud ? n(tot.aud)+' com áudio' : 'registradas no app'],
     ['Tempo em ligação', hm(tot.min), 'pela hora de início e fim'],
     ['Média por ligação', comMin ? hm(tot.min/Math.max(comMin,1)) : '—', 'só ligações com horário'],
+    ['Custo da IA', din(tot.usd+tot.usdT), tk(tot.tok+tot.tokT)+' tokens'+(tot.lig?' · '+din(tot.usd/tot.lig)+' por ligação':'')+(tot.usdT?' · testes '+din(tot.usdT):'')],
     ['Lançadas no Lupe', pct+'%', n(tot.lan)+' de '+n(tot.lig)+(tot.err?' · '+n(tot.err)+' com erro':'')+(tot.pen?' · '+n(tot.pen)+' pendentes':'')],
   ].map(function(k){ return '<div class="kpi"><div class="l">'+esc(k[0])+'</div><div class="v">'+esc(k[1])+'</div><div class="h">'+esc(k[2])+'</div></div>'; }).join('');
+  var p=j.preco||{}, c=j.cotacao||{};
+  $('nota-custo').innerHTML = 'Custo calculado com o preço do <b>'+esc(j.modelo||'Gemini')+'</b>: US$ '+String(p.entrada).replace('.',',')+' por milhão de tokens de entrada e US$ '+String(p.saida).replace('.',',')+' de saída ('+esc(p.fonte||'')+'). '+
+    (c.valor ? 'Dólar a R$ '+c.valor.toFixed(2).replace('.',',')+' ('+esc(c.fonte)+'). ' : 'Sem cotação do dólar: valores em US$. ')+
+    'Áudio conta como entrada. É uma estimativa: a conta oficial fica no Google AI Studio / Cloud Billing.'+(tot.est?' Ligações antigas sem detalhe de tokens foram estimadas (80% entrada, 20% saída) e aparecem com *.':'');
   renderChart(j);
   renderVend();
   renderRecentes();
@@ -258,12 +271,14 @@ function situacao(v){
 }
 var COLS_V=[
   ['nome','Vendedor'],['ligacoes','Ligações'],['minutos','Minutos'],['media','Média'],['dias_ativos','Dias ativos'],
-  ['lancadas','Lançadas'],['problemas','Erro / pendente'],['com_audio','Com áudio'],['treinos','Testes'],['ultimo_acesso','Último acesso'],['sit','Situação']
+  ['lancadas','Lançadas'],['problemas','Erro / pendente'],['com_audio','Com áudio'],['treinos','Testes'],['tokens','Tokens'],['custo','Custo IA'],['ultimo_acesso','Último acesso'],['sit','Situação']
 ];
 function valor(v,c){
   if(c==='nome') return (v.nome||v.email).toLowerCase();
   if(c==='media') return v.ligacoes ? v.minutos/v.ligacoes : -1;
   if(c==='problemas') return v.erros+v.pendentes;
+  if(c==='tokens') return v.tokens_ia+v.tokens_testes;
+  if(c==='custo') return v.custo_total_usd;
   if(c==='sit') return v.ligacoes ? 3 : (v.ultimo_acesso ? 1 : 0);
   return v[c]==null ? '' : v[c];
 }
@@ -283,6 +298,8 @@ function renderVend(){
       '<td>'+(prob ? '<span class="chip '+(v.erros?'bad':'warn')+'">'+(v.erros?n(v.erros)+' erro'+(v.erros>1?'s':''):'')+(v.erros&&v.pendentes?' · ':'')+(v.pendentes?n(v.pendentes)+' pend.':'')+'</span>' : '0')+'</td>'+
       '<td>'+n(v.com_audio)+'</td>'+
       '<td>'+n(v.treinos)+'</td>'+
+      '<td title="'+n(v.tokens_entrada)+' entrada · '+n(v.tokens_saida)+' saída'+(v.tokens_testes?' · '+n(v.tokens_testes)+' em testes':'')+'">'+tk(v.tokens_ia+v.tokens_testes)+'</td>'+
+      '<td title="Ligações '+esc(din(v.custo_usd))+(v.custo_testes_usd?' · testes '+esc(din(v.custo_testes_usd)):'')+'">'+din(v.custo_total_usd)+(v.estimado?'*':'')+'</td>'+
       '<td title="'+esc(br(v.ultimo_acesso))+'">'+esc(quandoTxt(v.ultimo_acesso))+'</td>'+
       '<td class="left">'+situacao(v)+'</td></tr>';
   });
@@ -295,19 +312,19 @@ function stChip(st){
 }
 function origemTxt(r){ return r.origem==='audio_anexo' ? 'Áudio anexado' : r.origem==='audio_gravado' ? 'Áudio gravado' : (r.audio ? 'Ligação + áudio' : 'Ligação'); }
 function renderRecentes(){
-  var R=DADOS.recentes, h='<thead><tr><th class="left">Quando</th><th class="left">Vendedor</th><th class="left">Lead</th><th class="left">Como</th><th>Duração</th><th class="left">Lupe</th></tr></thead><tbody>';
-  if(!R.length) h+='<tr><td colspan="6" class="empty">Nenhuma ligação registrada no período.</td></tr>';
+  var R=DADOS.recentes, h='<thead><tr><th class="left">Quando</th><th class="left">Vendedor</th><th class="left">Lead</th><th class="left">Como</th><th>Duração</th><th>Custo IA</th><th class="left">Lupe</th></tr></thead><tbody>';
+  if(!R.length) h+='<tr><td colspan="7" class="empty">Nenhuma ligação registrada no período.</td></tr>';
   R.forEach(function(r){
     h+='<tr><td>'+esc(br(r.quando))+'</td><td class="left">'+esc(r.vendedor)+'</td><td class="left">'+esc(r.lead_nome||'')+' <span class="em">#'+esc(r.lead_id)+'</span></td>'+
-      '<td class="left">'+esc(origemTxt(r))+'</td><td>'+(r.minutos ? hm(r.minutos) : '—')+'</td><td class="left">'+stChip(r.status)+'</td></tr>';
+      '<td class="left">'+esc(origemTxt(r))+'</td><td>'+(r.minutos ? hm(r.minutos) : '—')+'</td><td title="'+n(r.tokens)+' tokens">'+din(r.custo_usd)+(r.estimado?'*':'')+'</td><td class="left">'+stChip(r.status)+'</td></tr>';
   });
   $('tbl-r').innerHTML=h+'</tbody>';
 }
 
 function csv(){
   if(!DADOS) return;
-  var linhas=[['vendedor','email','ligacoes','minutos','media_min','dias_ativos','lancadas','erros','pendentes','com_audio','testes','logins','ultimo_acesso','primeiro_acesso']];
-  DADOS.vendedores.forEach(function(v){ linhas.push([v.nome,v.email,v.ligacoes,v.minutos,v.ligacoes?Math.round(v.minutos/v.ligacoes*10)/10:'',v.dias_ativos,v.lancadas,v.erros,v.pendentes,v.com_audio,v.treinos,v.logins,v.ultimo_acesso,v.primeiro_acesso]); });
+  var linhas=[['vendedor','email','ligacoes','minutos','media_min','dias_ativos','lancadas','erros','pendentes','com_audio','testes','logins','ultimo_acesso','primeiro_acesso','tokens_entrada','tokens_saida','tokens_testes','custo_usd','custo_brl']];
+  DADOS.vendedores.forEach(function(v){ linhas.push([v.nome,v.email,v.ligacoes,v.minutos,v.ligacoes?Math.round(v.minutos/v.ligacoes*10)/10:'',v.dias_ativos,v.lancadas,v.erros,v.pendentes,v.com_audio,v.treinos,v.logins,v.ultimo_acesso,v.primeiro_acesso,v.tokens_entrada,v.tokens_saida,v.tokens_testes,v.custo_total_usd.toFixed(6),cotacao()?(v.custo_total_usd*cotacao()).toFixed(4):'']); });
   var txt='﻿'+linhas.map(function(l){ return l.map(function(x){ x=String(x==null?'':x); return /[;"\n]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; }).join(';'); }).join('\n');
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
   a.download='uso-app-ligacoes_'+DADOS.de+'_a_'+DADOS.ate+'.csv'; document.body.appendChild(a); a.click(); a.remove();
